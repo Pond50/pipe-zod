@@ -1,0 +1,184 @@
+@baseUrl = http://localhost:3000/v1
+
+### =========================================================
+### 6.1 Equipments API (/v1/equipments)
+### =========================================================
+
+### GET all equipments (default pagination)
+GET {{baseUrl}}/equipments
+
+### GET equipments with pagination
+GET {{baseUrl}}/equipments?page=2&limit=3
+
+### GET equipments filtered by type and status
+GET {{baseUrl}}/equipments?type=camera&status=available
+
+### GET search equipments by name (case-insensitive)
+GET {{baseUrl}}/equipments/search?q=sony
+
+### GET equipment by id
+GET {{baseUrl}}/equipments/1
+
+### GET equipment by id (404 Not Found)
+GET {{baseUrl}}/equipments/999
+
+### POST create equipment (201 Created)
+POST {{baseUrl}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Canon XA60 Camcorder",
+  "type": "camera",
+  "status": "available",
+  "pricePerDay": 900,
+  "year": 2567
+}
+
+### PATCH update equipment (200 OK)
+PATCH {{baseUrl}}/equipments/1
+Content-Type: application/json
+
+{
+  "status": "borrowed",
+  "pricePerDay": 500
+}
+
+### DELETE equipment (204 No Content)
+DELETE {{baseUrl}}/equipments/10
+
+### [INVALID 1] GET equipments with invalid type filter (400 Bad Request)
+GET {{baseUrl}}/equipments?type=drone
+
+### [INVALID 2] POST equipment with invalid status and out-of-range pricePerDay (400 Bad Request)
+POST {{baseUrl}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Invalid Gear",
+  "type": "camera",
+  "status": "broken",
+  "pricePerDay": 9999,
+  "year": 2567
+}
+
+### =========================================================
+### 6.2 Menus API (/v1/menus)
+### =========================================================
+
+### GET all menus (default pagination)
+GET {{baseUrl}}/menus
+
+### GET menus with pagination
+GET {{baseUrl}}/menus?page=1&limit=5
+
+### GET menus filtered by shop and maxPrice
+GET {{baseUrl}}/menus?shop=Pa%20Lek&maxPrice=60
+
+### GET search menus by name or shop (case-insensitive)
+GET {{baseUrl}}/menus/search?q=noodle
+
+### GET menu by id
+GET {{baseUrl}}/menus/1
+
+### GET menu by id (404 Not Found)
+GET {{baseUrl}}/menus/999
+
+### POST create menu (201 Created)
+POST {{baseUrl}}/menus
+Content-Type: application/json
+
+{
+  "name": "Green Curry Chicken",
+  "shop": "Pa Lek Kitchen",
+  "category": "rice",
+  "price": 70,
+  "spicyLevel": 4
+}
+
+### PATCH update menu (200 OK)
+PATCH {{baseUrl}}/menus/1
+Content-Type: application/json
+
+{
+  "price": 65,
+  "spicyLevel": 5
+}
+
+### DELETE menu (204 No Content)
+DELETE {{baseUrl}}/menus/10
+
+### [INVALID 1] GET menus with negative/invalid maxPrice (400 Bad Request)
+GET {{baseUrl}}/menus?maxPrice=-10
+
+### [INVALID 2] POST menu with invalid category and out-of-range price (400 Bad Request)
+POST {{baseUrl}}/menus
+Content-Type: application/json
+
+{
+  "name": "Mystery Dish",
+  "shop": "Test Shop",
+  "category": "snack",
+  "price": 5,
+  "spicyLevel": 9
+}
+
+### =========================================================
+### 6.3 Bookings API (/v1/bookings)
+### =========================================================
+
+### GET all bookings (default pagination)
+GET {{baseUrl}}/bookings
+
+### GET bookings with pagination
+GET {{baseUrl}}/bookings?page=1&limit=4
+
+### GET bookings filtered by room and date
+GET {{baseUrl}}/bookings?room=R301&date=2026-12-08
+
+### GET search bookings by bookedBy (case-insensitive)
+GET {{baseUrl}}/bookings/search?q=nattapong
+
+### GET booking by id
+GET {{baseUrl}}/bookings/1
+
+### GET booking by id (404 Not Found)
+GET {{baseUrl}}/bookings/999
+
+### POST create booking (201 Created)
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R302",
+  "bookedBy": "Kanya Meechai",
+  "date": "2026-12-15",
+  "startHour": 10,
+  "hours": 2
+}
+
+### PATCH update booking (200 OK)
+PATCH {{baseUrl}}/bookings/1
+Content-Type: application/json
+
+{
+  "startHour": 11,
+  "hours": 3
+}
+
+### DELETE booking (204 No Content)
+DELETE {{baseUrl}}/bookings/10
+
+### [INVALID 1] GET bookings with invalid date format (400 Bad Request)
+GET {{baseUrl}}/bookings?date=08-12-2026
+
+### [INVALID 2] POST booking with out-of-range startHour and invalid room (400 Bad Request)
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R999",
+  "bookedBy": "Test User",
+  "date": "2026-12-15",
+  "startHour": 22,
+  "hours": 6
+}
