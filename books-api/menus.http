@@ -1,0 +1,102 @@
+@host = http://localhost:3000/v1
+
+### รายการเมนูทั้งหมด (200)
+GET {{host}}/menus
+
+### กรองเมนูหมวด noodle ราคาไม่เกิน 70 (200)
+GET {{host}}/menus?category=noodle&maxPrice=70&page=1&limit=10
+
+### ค้นหาเมนู/ร้าน (200)
+GET {{host}}/menus/search?q=Khao&page=1&limit=10
+
+### อ่านเมนูรหัส 1 (200)
+GET {{host}}/menus/1
+
+### เพิ่มเมนู (201, ใช้ id 11)
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "Pad See Ew",
+  "shop": "Pa Lek Kitchen",
+  "category": "noodle",
+  "price": 65,
+  "spicyLevel": 1
+}
+
+### แก้ราคาเมนูรหัส 1 (200)
+PATCH {{host}}/menus/1
+Content-Type: application/json
+
+{
+  "price": 60
+}
+
+### ลบเมนูทดสอบรหัส 11 (204)
+DELETE {{host}}/menus/11
+
+### ปฏิเสธ category ที่ไม่รู้จัก (400)
+GET {{host}}/menus?category=snack
+
+### ปฏิเสธ maxPrice ที่ไม่ใช่จำนวนเต็ม (400)
+GET {{host}}/menus?maxPrice=10.5
+
+### ปฏิเสธ maxPrice ที่ติดลบ (400)
+GET {{host}}/menus?maxPrice=-1
+
+### ปฏิเสธ page ที่น้อยกว่า 1 (400)
+GET {{host}}/menus?page=0
+
+### ปฏิเสธ limit ที่เกิน 50 (400)
+GET {{host}}/menus?limit=51
+
+### ปฏิเสธคำค้นว่าง (400)
+GET {{host}}/menus/search?q=
+
+### ปฏิเสธเครื่องดื่มที่มีระดับเผ็ดมากกว่า 0 (400)
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "Spicy Tea",
+  "shop": "Test Shop",
+  "category": "drink",
+  "price": 35,
+  "spicyLevel": 1
+}
+
+### ปฏิเสธ Body ว่างใน PATCH (400)
+PATCH {{host}}/menus/1
+Content-Type: application/json
+
+{}
+
+### ปฏิเสธการเปลี่ยนหมวดเป็น drink เมื่อเมนูเดิมยังเผ็ด (400)
+PATCH {{host}}/menus/1
+Content-Type: application/json
+
+{
+  "category": "drink"
+}
+
+### ปฏิเสธการเพิ่มระดับเผ็ดให้ drink ที่มีอยู่ (400)
+PATCH {{host}}/menus/6
+Content-Type: application/json
+
+{
+  "spicyLevel": 1
+}
+
+### ปฏิเสธ id ใน Body ของ PATCH (400)
+PATCH {{host}}/menus/1
+Content-Type: application/json
+
+{
+  "id": 99
+}
+
+### ปฏิเสธ id ที่ไม่ใช่ตัวเลข (400)
+GET {{host}}/menus/abc
+
+### ปฏิเสธการอ่าน id ที่ไม่มีอยู่ (404)
+GET {{host}}/menus/99

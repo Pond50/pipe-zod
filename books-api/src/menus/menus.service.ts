@@ -1,50 +1,40 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { paginate, type PaginatedResult } from '../common/pagination.js';
+import { createZodBadRequestException } from '../common/pipes/zod-validations.pipe.js';
 import { menus, type Menu } from './menus.data.js';
-import { CreateMenuDto } from './dto/create-menu.dto.js';
-import { UpdateMenuDto } from './dto/update-menu.dto.js';
+import {
+  CreateMenuSchema,
+  type CreateMenuDto,
+  type QueryMenusDto,
+  type SearchMenusDto,
+  type UpdateMenuDto,
+} from './schemas/menu.schema.js';
 
 @Injectable()
 export class MenusService {
   private items: Menu[] = menus.map((item) => ({ ...item }));
-  private nextId = this.items.reduce((max, item) => Math.max(max, item.id), 0) + 1;
+  private nextId =
+    this.items.reduce((max, item) => Math.max(max, item.id), 0) + 1;
 
-  findAll(query: {
-    shop?: string;
-    maxPrice?: string;
-    page?: string;
-    limit?: string;
-  }): PaginatedResult<Menu> {
-    const { shop, maxPrice, page, limit } = query;
-
-    let parsedMaxPrice: number | undefined;
-    if (maxPrice !== undefined && maxPrice !== '') {
-      parsedMaxPrice = Number(maxPrice);
-      if (!Number.isInteger(parsedMaxPrice) || parsedMaxPrice < 0) {
-        throw new BadRequestException('maxPrice must be an integer greater than or equal to 0');
-      }
-    }
-
-    const shopFilter = shop?.trim().toLowerCase();
+  findAll(query: QueryMenusDto): PaginatedResult<Menu> {
+    const { category, maxPrice, page, limit } = query;
     const filtered = this.items.filter((item) => {
-      if (shopFilter && !item.shop.toLowerCase().includes(shopFilter)) return false;
-      if (parsedMaxPrice !== undefined && item.price > parsedMaxPrice) return false;
+      if (category && item.category !== category) return false;
+      if (maxPrice !== undefined && item.price > maxPrice) return false;
       return true;
     });
 
-    return paginate(filtered, page, limit);
+    return paginate(filtered, String(page), String(limit));
   }
 
-  search(q = '', page?: string, limit?: string): PaginatedResult<Menu> {
-    const keyword = q.trim().toLowerCase();
-    const filtered = keyword
-      ? this.items.filter(
-          (item) =>
-            item.name.toLowerCase().includes(keyword) ||
-            item.shop.toLowerCase().includes(keyword),
-        )
-      : this.items;
-    return paginate(filtered, page, limit);
+  search(query: SearchMenusDto): PaginatedResult<Menu> {
+    const keyword = query.q.toLowerCase();
+    const filtered = this.items.filter(
+      (item) =>
+        item.name.toLowerCase().includes(keyword) ||
+        item.shop.toLowerCase().includes(keyword),
+    );
+    return paginate(filtered, String(query.page), String(query.limit));
   }
 
   findOne(id: number): Menu {
@@ -70,7 +60,19 @@ export class MenusService {
 
   update(id: number, dto: UpdateMenuDto): Menu {
     const existing = this.findOne(id);
-    const updated: Menu = Object.assign({}, existing, dto);
+    const attributes = {
+      name: existing.name,
+      shop: existing.shop,
+      category: existing.category,
+      price: existing.price,
+      spicyLevel: existing.spicyLevel,
+      ...dto,
+    };
+    const validation = CreateMenuSchema.safeParse(attributes);
+    if (!validation.success) {
+      throw createZodBadRequestException(validation.error);
+    }
+    const updated: Menu = { id: existing.id, ...validation.data };
     const index = this.items.findIndex((item) => item.id === id);
     this.items[index] = updated;
     return updated;
