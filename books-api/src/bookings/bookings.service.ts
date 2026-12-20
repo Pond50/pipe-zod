@@ -1,37 +1,23 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { paginate, type PaginatedResult } from '../common/pagination.js';
 import {
-  BOOKING_ROOMS,
   bookings,
-  isValidDateString,
   type Booking,
-  type BookingRoom,
 } from './bookings.data.js';
-import { CreateBookingDto } from './dto/create-booking.dto.js';
-import { UpdateBookingDto } from './dto/update-booking.dto.js';
+import type {
+  CreateBookingDto,
+  QueryBookingsDto,
+  SearchBookingsDto,
+  UpdateBookingDto,
+} from './schemas/booking.schema.js';
 
 @Injectable()
 export class BookingsService {
   private items: Booking[] = bookings.map((item) => ({ ...item }));
   private nextId = this.items.reduce((max, item) => Math.max(max, item.id), 0) + 1;
 
-  findAll(query: {
-    room?: string;
-    date?: string;
-    page?: string;
-    limit?: string;
-  }): PaginatedResult<Booking> {
+  findAll(query: QueryBookingsDto): PaginatedResult<Booking> {
     const { room, date, page, limit } = query;
-
-    if (room !== undefined && room !== '' && !BOOKING_ROOMS.includes(room as BookingRoom)) {
-      throw new BadRequestException(
-        `room must be one of: ${BOOKING_ROOMS.join(', ')}`,
-      );
-    }
-
-    if (date !== undefined && date !== '' && !isValidDateString(date)) {
-      throw new BadRequestException('date must be a valid date in YYYY-MM-DD format');
-    }
 
     const filtered = this.items.filter((item) => {
       if (room && item.room !== room) return false;
@@ -39,15 +25,13 @@ export class BookingsService {
       return true;
     });
 
-    return paginate(filtered, page, limit);
+    return paginate(filtered, String(page), String(limit));
   }
 
-  search(q = '', page?: string, limit?: string): PaginatedResult<Booking> {
-    const keyword = q.trim().toLowerCase();
-    const filtered = keyword
-      ? this.items.filter((item) => item.bookedBy.toLowerCase().includes(keyword))
-      : this.items;
-    return paginate(filtered, page, limit);
+  search(query: SearchBookingsDto): PaginatedResult<Booking> {
+    const keyword = query.q.toLowerCase();
+    const filtered = this.items.filter((item) => item.bookedBy.toLowerCase().includes(keyword));
+    return paginate(filtered, String(query.page), String(query.limit));
   }
 
   findOne(id: number): Booking {

@@ -12,8 +12,17 @@ import {
   Query,
 } from '@nestjs/common';
 import { BookingsService } from './bookings.service.js';
-import { CreateBookingDto } from './dto/create-booking.dto.js';
-import { UpdateBookingDto } from './dto/update-booking.dto.js';
+import { ZodValidationPipe } from '../common/pipes/zod-validations.pipe.js';
+import {
+  CreateBookingSchema,
+  QueryBookingsSchema,
+  SearchBookingsSchema,
+  UpdateBookingSchema,
+  type CreateBookingDto,
+  type QueryBookingsDto,
+  type SearchBookingsDto,
+  type UpdateBookingDto,
+} from './schemas/booking.schema.js';
 
 @Controller({ path: 'bookings', version: '1' })
 export class BookingsController {
@@ -21,21 +30,16 @@ export class BookingsController {
 
   @Get()
   findAll(
-    @Query('room') room?: string,
-    @Query('date') date?: string,
-    @Query('page') page?: string,
-    @Query('limit') limit?: string,
+    @Query(new ZodValidationPipe(QueryBookingsSchema)) query: QueryBookingsDto,
   ) {
-    return this.bookingsService.findAll({ room, date, page, limit });
+    return this.bookingsService.findAll(query);
   }
 
   @Get('search')
   search(
-    @Query('q') q?: string,
-    @Query('page') page?: string,
-    @Query('limit') limit?: string,
+    @Query(new ZodValidationPipe(SearchBookingsSchema)) query: SearchBookingsDto,
   ) {
-    return this.bookingsService.search(q, page, limit);
+    return this.bookingsService.search(query);
   }
 
   @Get(':id')
@@ -45,14 +49,14 @@ export class BookingsController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() dto: CreateBookingDto) {
+  create(@Body(new ZodValidationPipe(CreateBookingSchema)) dto: CreateBookingDto) {
     return this.bookingsService.create(dto);
   }
 
   @Patch(':id')
   update(
     @Param('id', ParseIntPipe) id: number,
-    @Body() dto: UpdateBookingDto,
+    @Body(new ZodValidationPipe(UpdateBookingSchema)) dto: UpdateBookingDto,
   ) {
     return this.bookingsService.update(id, dto);
   }

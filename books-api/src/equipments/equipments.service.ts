@@ -1,44 +1,23 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { paginate, type PaginatedResult } from '../common/pagination.js';
 import {
-  EQUIPMENT_STATUSES,
-  EQUIPMENT_TYPES,
   equipments,
   type Equipment,
-  type EquipmentStatus,
-  type EquipmentType,
 } from './equipments.data.js';
-import { CreateEquipmentDto } from './dto/create-equipment.dto.js';
-import { UpdateEquipmentDto } from './dto/update-equipment.dto.js';
+import type {
+  CreateEquipmentDto,
+  QueryEquipmentsDto,
+  SearchEquipmentsDto,
+  UpdateEquipmentDto,
+} from './schemas/equipment.schema.js';
 
 @Injectable()
 export class EquipmentsService {
   private items: Equipment[] = equipments.map((item) => ({ ...item }));
   private nextId = this.items.reduce((max, item) => Math.max(max, item.id), 0) + 1;
 
-  findAll(query: {
-    type?: string;
-    status?: string;
-    page?: string;
-    limit?: string;
-  }): PaginatedResult<Equipment> {
+  findAll(query: QueryEquipmentsDto): PaginatedResult<Equipment> {
     const { type, status, page, limit } = query;
-
-    if (type !== undefined && type !== '' && !EQUIPMENT_TYPES.includes(type as EquipmentType)) {
-      throw new BadRequestException(
-        `type must be one of: ${EQUIPMENT_TYPES.join(', ')}`,
-      );
-    }
-
-    if (
-      status !== undefined &&
-      status !== '' &&
-      !EQUIPMENT_STATUSES.includes(status as EquipmentStatus)
-    ) {
-      throw new BadRequestException(
-        `status must be one of: ${EQUIPMENT_STATUSES.join(', ')}`,
-      );
-    }
 
     const filtered = this.items.filter((item) => {
       if (type && item.type !== type) return false;
@@ -46,15 +25,13 @@ export class EquipmentsService {
       return true;
     });
 
-    return paginate(filtered, page, limit);
+    return paginate(filtered, String(page), String(limit));
   }
 
-  search(q = '', page?: string, limit?: string): PaginatedResult<Equipment> {
-    const keyword = q.trim().toLowerCase();
-    const filtered = keyword
-      ? this.items.filter((item) => item.name.toLowerCase().includes(keyword))
-      : this.items;
-    return paginate(filtered, page, limit);
+  search(query: SearchEquipmentsDto): PaginatedResult<Equipment> {
+    const keyword = query.q.toLowerCase();
+    const filtered = this.items.filter((item) => item.name.toLowerCase().includes(keyword));
+    return paginate(filtered, String(query.page), String(query.limit));
   }
 
   findOne(id: number): Equipment {
