@@ -1,83 +1,32 @@
-@host = http://localhost:3000/v1
+@baseUrl = http://localhost:3000/v1/books
 
-### อ่านรายการหน้าแรก หน้าละ 3 รายการ (คาดหวัง 200)
-GET {{host}}/books?page=1&limit=3
+### แสดงรายการ
+GET {{baseUrl}}?page=1&limit=5
+### ค้นหาจากชื่อเรื่องหรือชื่อผู้แต่ง
+GET {{baseUrl}}/search?q=สถาปัตยกรรม
 
-### กรองตามหมวดหมู่ programming (คาดหวัง 200)
-GET {{host}}/books?category=programming
-
-### ค้นหาหนังสือที่มีคำว่า ฐานข้อมูล (คาดหวัง 200)
-GET {{host}}/books/search?q=ฐานข้อมูล
-
-### อ่านหนังสือเล่มที่ 3 (คาดหวัง 200)
-GET {{host}}/books/3
-
-### กรณีไม่พบรายการ (คาดหวัง 404)
-GET {{host}}/books/99
-
-### กรณี page น้อยกว่า 1 (คาดหวัง 400 และ errors ระบุ field page)
-GET {{host}}/books?page=0
-
-### กรณี limit เกินเพดาน 50 (คาดหวัง 400 และ errors ระบุ field limit)
-GET {{host}}/books?limit=100
-
-### กรณี category ไม่อยู่ใน enum (คาดหวัง 400 และ errors ระบุ field category)
-GET {{host}}/books?category=unknown
-
-### กรณีคำค้นว่างหลัง trim (คาดหวัง 400)
-GET {{host}}/books/search?q=
-
-### สร้างหนังสือโดยไม่ส่ง title และส่ง price ติดลบ (คาดหวัง 400 และ errors 2 รายการ)
-POST {{host}}/books
+### เพิ่มหนังสือใหม่
+# @name createBook
+POST {{baseUrl}}
 Content-Type: application/json
 
 {
-  "author": "ผู้ทดสอบ",
+  "title": "สถาปัตยกรรมระบบฝั่งเซิร์ฟเวอร์",
+  "author": "อรรถวิท ชังคมานนท์",
   "category": "programming",
-  "price": -100,
-  "year": 2567
+  "price": 450,
+  "year": 2569,
+  "isbn": "9780000000001",
+  "stock": 2
 }
+### อ่านกลับก่อนและหลังเริ่ม NestJS ใหม่
+GET {{baseUrl}}/{{createBook.response.body.$.id}}
 
-### สร้างหนังสือโดยแอบส่ง id (คาดหวัง 201 และระบบกำหนด id ใหม่เป็น 11)
-POST {{host}}/books
+### แก้ไขบางเขตข้อมูล
+PATCH {{baseUrl}}/{{createBook.response.body.$.id}}
 Content-Type: application/json
 
-{
-  "id": 1,
-  "title": "หนังสือทดสอบ Zod",
-  "author": "ผู้ทดสอบ",
-  "category": "programming",
-  "price": 300,
-  "year": 2567
-}
+{ "price": 460, "stock": 3 }
 
-### แก้ราคาหนังสือเล่มที่ 3 (คาดหวัง 200)
-PATCH {{host}}/books/3
-Content-Type: application/json
-
-{
-  "price": 350
-}
-
-### ปฏิเสธ Body ว่าง (คาดหวัง 400)
-PATCH {{host}}/books/3
-Content-Type: application/json
-
-{}
-
-### ปฏิเสธ id ใน Body ของ PATCH (คาดหวัง 400 และ errors 2 รายการ)
-PATCH {{host}}/books/3
-Content-Type: application/json
-
-{
-  "id": 99
-}
-
-### id ไม่ใช่ตัวเลข (คาดหวัง 400 จาก ParseIntPipe)
-GET {{host}}/books/abc
-
-### ลบหนังสือทดสอบรหัส 11 (คาดหวัง 204 และไม่มี Body)
-DELETE {{host}}/books/11
-
-### กรณีไม่ระบุเวอร์ชัน /v1 (คาดหวัง 404)
-GET http://localhost:3000/books/3
+### ลบหลังทดสอบการคงอยู่ของข้อมูล
+DELETE {{baseUrl}}/{{createBook.response.body.$.id}}

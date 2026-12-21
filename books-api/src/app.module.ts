@@ -5,9 +5,10 @@ import { BookingsModule } from './bookings/bookings.module.js';
 import { BooksModule } from './books/books.module.js';
 import { EquipmentsModule } from './equipments/equipments.module.js';
 import { MenusModule } from './menus/menus.module.js';
+import { PrismaModule } from './prisma/prisma.module.js';
 
 @Module({
-  imports: [BooksModule, EquipmentsModule, MenusModule, BookingsModule],
+  imports: [PrismaModule, BooksModule, EquipmentsModule, MenusModule, BookingsModule],
   controllers: [AppController],
   providers: [AppService],
 })
