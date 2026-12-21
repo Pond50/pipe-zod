@@ -1,13 +1,13 @@
 import { z } from 'zod';
-import { MENU_CATEGORIES } from '../menus.data.js';
 
-export const MenuCategorySchema = z.enum(MENU_CATEGORIES);
+export const MenuCategorySchema = z.string().trim().min(1).max(30);
 
 const MenuFieldsSchema = z.object({
   name: z.string().trim().min(1).max(120),
-  shop: z.string().trim().min(1).max(60),
+  sku: z.string().trim().min(1).max(20),
+  shop: z.string().trim().min(1).max(60).nullable().optional(),
   category: MenuCategorySchema,
-  price: z.number().int().min(10).max(500),
+  price: z.number().min(0).max(99_999_999.99).multipleOf(0.01),
   spicyLevel: z.number().int().min(0).max(5),
 });
 
@@ -43,7 +43,7 @@ export const UpdateMenuSchema = MenuFieldsSchema.partial()
 
 export const QueryMenusSchema = z.object({
   category: MenuCategorySchema.optional(),
-  maxPrice: z.coerce.number().int().min(0).optional(),
+  maxPrice: z.coerce.number().min(0).max(99_999_999.99).optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(10),
 });

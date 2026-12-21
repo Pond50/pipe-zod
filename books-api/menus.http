@@ -12,12 +12,14 @@ GET {{host}}/menus/search?q=Khao&page=1&limit=10
 ### อ่านเมนูรหัส 1 (200)
 GET {{host}}/menus/1
 
-### เพิ่มเมนู (201, ใช้ id 11)
+### เพิ่มเมนู (201)
+# @name createMenu
 POST {{host}}/menus
 Content-Type: application/json
 
 {
   "name": "Pad See Ew",
+  "sku": "MENU-TEST-11",
   "shop": "Pa Lek Kitchen",
   "category": "noodle",
   "price": 65,
@@ -32,14 +34,14 @@ Content-Type: application/json
   "price": 60
 }
 
-### ลบเมนูทดสอบรหัส 11 (204)
-DELETE {{host}}/menus/11
+### ลบเมนูที่สร้างในคำขอ createMenu (204)
+DELETE {{host}}/menus/{{createMenu.response.body.$.id}}
 
-### ปฏิเสธ category ที่ไม่รู้จัก (400)
-GET {{host}}/menus?category=snack
+### ปฏิเสธ category ที่ยาวเกิน 30 อักขระ (400)
+GET {{host}}/menus?category=category-name-is-too-long-for-menu
 
-### ปฏิเสธ maxPrice ที่ไม่ใช่จำนวนเต็ม (400)
-GET {{host}}/menus?maxPrice=10.5
+### ปฏิเสธ maxPrice ที่ไม่ใช่ตัวเลข (400)
+GET {{host}}/menus?maxPrice=abc
 
 ### ปฏิเสธ maxPrice ที่ติดลบ (400)
 GET {{host}}/menus?maxPrice=-1
@@ -59,6 +61,7 @@ Content-Type: application/json
 
 {
   "name": "Spicy Tea",
+  "sku": "MENU-TEST-DRINK",
   "shop": "Test Shop",
   "category": "drink",
   "price": 35,
@@ -100,3 +103,23 @@ GET {{host}}/menus/abc
 
 ### ปฏิเสธการอ่าน id ที่ไม่มีอยู่ (404)
 GET {{host}}/menus/99
+
+### ปฏิเสธ sku ซ้ำกับเมนูแรก (409 พร้อม field sku)
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "Duplicate SKU",
+  "sku": "MENU-1",
+  "category": "rice",
+  "price": 12.50,
+  "spicyLevel": 0
+}
+
+### ปฏิเสธการแก้ไขเมนูที่ไม่มีอยู่ (404)
+PATCH {{host}}/menus/999999
+Content-Type: application/json
+
+{
+  "price": 12.50
+}

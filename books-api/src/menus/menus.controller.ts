@@ -63,7 +63,7 @@ export class MenusController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@Param('id', ParseIntPipe) id: number) {
-    this.menusService.remove(id);
+  async remove(@Param('id', ParseIntPipe) id: number) {
+    await this.menusService.remove(id);
   }
 }
